@@ -20,20 +20,27 @@ public record OccurrencesAndTimings(int occurrences, List<Long> remainingTicks, 
     }
 
     public SimulatedTime getTimeAtOccurrence(int occurrence) {
+        return new SimulatedTime(getRemainingTicksAtOccurrence(occurrence), endDayTick, endGameTick, endMs);
+    }
+
+
+    public long getRemainingTicksAtOccurrence(int occurrence) {
         if (occurrence >= remainingTicks.size()) {
-            if (occurrence >= occurrences) return new SimulatedTime(0, endDayTick, endGameTick, endMs);
+            if (occurrence >= occurrences) return 0;
             int missingOccurrences = occurrences - remainingTicks.size();
             int whichMissingOccurrenceToUse = occurrence - remainingTicks.size();
             long lastRemainingTime = remainingTicks.get(remainingTicks.size() - 1);
             long occurrenceSize = lastRemainingTime / (missingOccurrences + 1);
             long multiply = missingOccurrences - whichMissingOccurrenceToUse;
 
-            long remainingTicks = occurrenceSize * multiply;
-
-            return new SimulatedTime(remainingTicks, endDayTick, endGameTick, endMs);
+            return occurrenceSize * multiply;
         }
 
-        return new SimulatedTime(remainingTicks.get(occurrence), endDayTick, endGameTick, endMs);
+        return remainingTicks.get(Math.max(0, occurrence));
+    }
+
+    public long getTickDurationForOccurrence(int occurrence) {
+        return getRemainingTicksAtOccurrence(occurrence - 1) - getRemainingTicksAtOccurrence(occurrence);
     }
 
     public SimulatedTime getFinalTime() {
