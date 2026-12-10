@@ -4,6 +4,7 @@
   "package": "dev.moono.unloadedactivity.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
     "BlockEntityMixin",
     "BoundTickingBlockEntityAccessor",
     "BoundTickingBlockEntityMixin",
@@ -16,11 +17,11 @@
     "LithiumSleepingBlockEntityMixin",
     "MinecraftServerMixin",
     "PointedDripstoneBlockAccessor",
+    "RebindableTickingBlockEntityWrapperAccessor",
     "ServerLevelMixin",
+    "SheepMixin",
     "SpeleothemBlockAccessor",
-    "TrialSpawnerBlockEntityMixin",
-    "AbstractFurnaceBlockEntityMixin",
-    "SheepMixin"
+    "TrialSpawnerBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
