@@ -1,0 +1,25 @@
+{
+  "methods": {
+    "snow_layers": {
+      "is_precipitation": true,
+      "simulation_method": "property",
+      "property_name": "layers",
+      "conditions": [
+        "should_snow"
+      ],
+      "advance_probability": 1,
+      "max_value": "max_snow_height"
+    },
+    "melt": {
+      "simulation_method": "decay",
+      "conditions": [
+        {
+          "check": "block_brightness",
+          "comparison": "greater_than",
+          "value": 11
+        }
+      ],
+      "advance_probability": 1
+    }
+  }
+}

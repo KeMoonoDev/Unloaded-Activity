@@ -36,7 +36,11 @@ public class SimulationData {
         HashMap<String, ArrayList<JsonObject>> mergingMethods = new HashMap<>();
 
         for (JsonObject jsonObject : mergingData) {
-            for (var entry : jsonObject.entrySet()) {
+            JsonElement methodsElement = jsonObject.get("methods");
+            if (methodsElement == null) continue;
+            if (!methodsElement.isJsonObject()) continue;
+
+            for (var entry : methodsElement.getAsJsonObject().entrySet()) {
                 String key = entry.getKey();
 
                 if (key.equals("replace") || key.equals("priority")) {

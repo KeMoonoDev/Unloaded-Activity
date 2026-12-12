@@ -1,0 +1,26 @@
+{
+  "methods": {
+    "decay": {
+      "simulation_method": "decay",
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "property",
+            "property_name": "persistent"
+          },
+          "comparison": "not_equal",
+          "value": true
+        },
+        {
+          "check": {
+            "fetcher_id": "property",
+            "property_name": "distance"
+          },
+          "comparison": "equal",
+          "value": 7
+        }
+      ],
+      "advance_probability": 1
+    }
+  }
+}

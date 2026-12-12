@@ -1,0 +1,20 @@
+{
+  "methods": {
+    "grow_berry_bush": {
+      "simulation_method": "property",
+      "property_name": "age",
+      "update_type": "update_clients",
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "raw_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        }
+      ],
+      "advance_probability": 0.2
+    }
+  }
+}

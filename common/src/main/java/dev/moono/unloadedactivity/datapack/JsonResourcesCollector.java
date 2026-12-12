@@ -38,35 +38,41 @@ public abstract class JsonResourcesCollector extends SimplePreparableReloadListe
         Map<#if MC_VER >= MC_1_21_11 Identifier #else ResourceLocation #endif, List<JsonObject>> result = new HashMap<>();
 
         #if MC_VER >= MC_1_21_4
-        for(var entry : lister.listMatchingResourceStacks(manager).entrySet()) {
-            var location = entry.getKey();
-            var id = lister.fileToId(location);
+        var entries = lister.listMatchingResourceStacks(manager).entrySet();
         #else
+        var entries manager.listResourceStacks(this.directory, location -> location.getPath().endsWith(".json")).entrySet()
         int pathPrefixLength = this.directory.length() + 1;
         int pathSuffixLength = ".json".length();
-        for(var entry : manager.listResourceStacks(this.directory, location -> location.getPath().endsWith(".json")).entrySet()) {
-            var location = entry.getKey();
-            String path = location.getPath();
-            var id = GameUtils.parseId(location.getNamespace() + ":" + path.substring(pathPrefixLength, path.length() - pathSuffixLength));
         #endif
 
-            String idPath = id.getPath();
-            if (idPath.startsWith("compat/")) {
-                String[] split = idPath.substring("compat/".length()).split("/", 2);
-                if (split.length < 2) continue;
-                String compatModId = split[0];
-                if (!UnloadedActivity.shouldDoCompat(compatModId)) continue;
-                String newIdPath = split[1];
-                id = GameUtils.createId(id.getNamespace(), newIdPath);
-            }
+        for(var entry : entries) {
+            var location = entry.getKey();
+            #if MC_VER >= MC_1_21_4
+            var id = lister.fileToId(location);
+            #else
+            String path = location.getPath();
+            var id = GameUtils.parseId(location.getNamespace() + ":" + path.substring(pathPrefixLength, path.length() - pathSuffixLength));
+            #endif
 
             for (var resource : entry.getValue()) {
                 try (Reader reader = resource.openAsReader()) {
                     JsonElement parsed = JsonParser.parseReader(reader);
-                    if (!parsed.isJsonObject()) {
-                        UnloadedActivity.LOGGER.error("Data file '{}' from '{}' didn't return a JsonObject. It will be ignored.", id, location);
+                    if (parsed.isJsonObject()) {
+                        result.computeIfAbsent(id, ignored -> new ArrayList<>()).add(parsed.getAsJsonObject());
+                        continue;
                     }
-                    result.computeIfAbsent(id, ignored -> new ArrayList<>()).add(parsed.getAsJsonObject());
+                    if (parsed.isJsonArray()) {
+                        for (var element : parsed.getAsJsonArray()) {
+                            if (!element.isJsonObject()) {
+                                UnloadedActivity.LOGGER.error("Data file '{}' from '{}' is a JsonArray, but one of its elements is not a JsonObject. That element will be ignored.", id, location);
+                                continue;
+                            }
+                            result.computeIfAbsent(id, ignored -> new ArrayList<>()).add(element.getAsJsonObject());
+                        }
+                        continue;
+                    }
+
+                    UnloadedActivity.LOGGER.error("Data file '{}' from '{}' didn't return a JsonObject or a JsonArray. It will be ignored.", id, location);
                 } catch (Exception e) {
                     UnloadedActivity.LOGGER.error("Couldn't parse data file '{}' from '{}'", id, location, e);
                 }

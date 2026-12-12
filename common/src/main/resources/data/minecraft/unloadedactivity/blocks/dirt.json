@@ -1,0 +1,64 @@
+{
+  "methods": {
+    "grow_grass": {
+      "simulation_method": "replace",
+      "simulate_with_group": "unloadedactivity:grow_grass",
+      "drops_resources": false,
+      "block_replacement": {
+        "predicate": {
+          "value": "group_random_higher_value",
+          "comparison": "equal",
+          "check": 2
+        },
+        "success": "minecraft:mycelium",
+        "fail": "minecraft:grass_block"
+      },
+      "set_properties": {
+        "snowy": {
+          "fetcher_id": "has_tag",
+          "tag": "minecraft:snow",
+          "offset": "above"
+        }
+      },
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "raw_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        },
+        "grass_can_grow"
+      ],
+      "advance_probability": {
+        "predicate": {
+          "check": {
+            "fetcher_id": "local_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        },
+        "fail": 0,
+        "success": {
+          "value1": 1,
+          "operator": "-",
+          "value2": {
+            "value1": {
+              "value1": 44,
+              "operator": "/",
+              "value2": 45
+            },
+            "operator": "^",
+            "value2": {
+              "value1": 4,
+              "operator": "*",
+              "value2": "group_higher_value_count"
+            }
+          }
+        }
+      }
+    }
+  }
+}

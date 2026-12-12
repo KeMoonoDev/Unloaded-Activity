@@ -21,7 +21,7 @@ import java.util.*;
 
 public class GroupInfoResource extends JsonResourcesCollector {
 
-    private static final String GROUPS_LOCATION = "simulate_info/groups";
+    private static final String GROUPS_LOCATION = "unloadedactivity/groups";
 
     public static final List<GroupMemberInfo> EMPTY_MEMBER_INFO_LIST = List.of();
 

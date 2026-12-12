@@ -1,0 +1,11 @@
+{
+  "methods": {
+    "grow_kelp": {
+      "simulation_method": "increment_property_growth",
+      "property_name": "age",
+      "bottom_block_replacement": "minecraft:kelp_plant",
+      "only_in_water": true,
+      "advance_probability": 0.14
+    }
+  }
+}

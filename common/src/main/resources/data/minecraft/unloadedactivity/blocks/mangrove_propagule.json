@@ -1,0 +1,44 @@
+{
+  "methods": {
+    "grow_sapling": {
+      "simulation_method": "property",
+      "property_name": "age",
+      "advance_probability": 1,
+      "update_type": "update_clients",
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "property",
+            "property_name": "hanging"
+          },
+          "comparison": "equal",
+          "value": true
+        }
+      ]
+    },
+    "grow_tree": {
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "property",
+            "property_name": "hanging"
+          },
+          "comparison": "equal",
+          "value": false
+        }
+      ]
+    },
+    "grow_tree_final": {
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "property",
+            "property_name": "hanging"
+          },
+          "comparison": "equal",
+          "value": false
+        }
+      ]
+    }
+  }
+}

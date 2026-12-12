@@ -1,0 +1,12 @@
+{
+  "methods": {
+    "oxidize": {
+      "block_replacement": "minecraft:exposed_cut_copper_slab",
+      "advance_probability": {
+        "value1": 0.75,
+        "operator": "*",
+        "value2": "super"
+      }
+    }
+  }
+}

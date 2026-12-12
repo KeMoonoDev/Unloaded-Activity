@@ -1,0 +1,5 @@
+{
+  "mod_compatibility": "dynamictrees",
+  "replace": true,
+  "priority": 999
+}

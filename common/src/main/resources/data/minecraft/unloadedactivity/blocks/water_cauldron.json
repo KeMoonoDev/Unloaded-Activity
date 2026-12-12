@@ -1,0 +1,16 @@
+{
+  "methods": {
+    "fill_water": {
+      "is_precipitation": true,
+      "simulation_method": "property",
+      "property_name": "level",
+      "conditions": [
+        {
+          "fetcher_id": "is_precipitation",
+          "precipitation": "RAIN"
+        }
+      ],
+      "advance_probability": 0.05
+    }
+  }
+}

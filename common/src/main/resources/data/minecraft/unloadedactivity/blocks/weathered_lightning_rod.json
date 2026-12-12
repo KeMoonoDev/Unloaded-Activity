@@ -1,0 +1,7 @@
+{
+  "methods": {
+    "oxidize": {
+      "block_replacement": "minecraft:oxidized_lightning_rod"
+    }
+  }
+}

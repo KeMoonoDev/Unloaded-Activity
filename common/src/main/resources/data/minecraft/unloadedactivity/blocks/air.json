@@ -1,0 +1,15 @@
+{
+  "methods": {
+    "snow": {
+      "is_precipitation": true,
+      "simulation_method": "replace",
+      "conditions": [
+        "should_snow",
+        "max_snow_height"
+      ],
+      "advance_probability": 1,
+      "block_replacement": "minecraft:snow",
+      "drops_resources": false
+    }
+  }
+}

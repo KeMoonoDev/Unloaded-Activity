@@ -1,9 +1,0 @@
-{
-  "grow_tree": {
-    "simulation_method": "dynamictrees:grow_tree",
-    "conditions": [
-    ],
-
-    "advance_probability": "dynamictrees:tree_growth_probability"
-  }
-}

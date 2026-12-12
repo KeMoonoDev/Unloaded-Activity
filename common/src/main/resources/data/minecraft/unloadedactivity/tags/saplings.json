@@ -1,0 +1,59 @@
+{
+  "methods": {
+    "grow_tree": {
+      "simulation_method": "property",
+      "property_name": "stage",
+      "update_type": "update_none",
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "raw_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        }
+      ],
+      "advance_probability": {
+        "predicate": {
+          "check": {
+            "fetcher_id": "local_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        },
+        "success": 0.14285714285,
+        "fail": 0
+      }
+    },
+    "grow_tree_final": {
+      "simulation_method": "grow_tree",
+      "conditions": [
+        {
+          "check": {
+            "fetcher_id": "raw_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        }
+      ],
+      "dependencies": [
+        "grow_tree"
+      ],
+      "advance_probability": {
+        "predicate": {
+          "check": {
+            "fetcher_id": "local_brightness",
+            "offset": "above"
+          },
+          "comparison": "greater_or_equal",
+          "value": 9
+        },
+        "success": 0.14285714285,
+        "fail": 0
+      }
+    }
+  }
+}

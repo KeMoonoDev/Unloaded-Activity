@@ -1,0 +1,7 @@
+{
+  "methods": {
+    "oxidize": {
+      "block_replacement": "minecraft:oxidized_copper_golem_statue"
+    }
+  }
+}

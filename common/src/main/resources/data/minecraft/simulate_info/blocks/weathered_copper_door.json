@@ -1,6 +1,0 @@
-{
-  "oxidize": {
-    "conditions": ["is_lower_door"],
-    "block_replacement": "minecraft:oxidized_copper_door"
-  }
-}

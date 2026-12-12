@@ -34,7 +34,7 @@ processResources {
     }
 
     if (!rootProject.cactus_flowers_are_added) {
-        filesMatching("data/minecraft/simulate_info/blocks/cactus.json") {
+        filesMatching("data/minecraft/unloadedactivity/blocks/cactus.json") {
             filter { line ->
                 line.replace('"stop_updating_after_max_height": false', '"stop_updating_after_max_height": true')
                         .replace('age_bloom', '_age_bloom')
@@ -43,7 +43,7 @@ processResources {
     }
 
     if (!rootProject.lightning_rod_is_oxidizable) {
-        exclude("data/minecraft/simulate_info/blocks/lightning_rod.json")
+        exclude("data/minecraft/unloadedactivity/blocks/lightning_rod.json")
         filesMatching("**/oxidized_level/0.json") {
             filter { line ->
                 line.replace("minecraft:lightning_rod", "unloadedactivity:empty")
@@ -53,14 +53,14 @@ processResources {
 
     // Farmer's Delight
     if (mc_ver <= mc_1_19_4) {
-        exclude("data/farmersdelight/simulate_info/blocks/compat/farmersdelight/tomatoes.json")
-        exclude("data/farmersdelight/simulate_info/blocks/compat/farmersdelight/tomatoes_on_rope.json")
+        exclude("data/farmersdelight/unloadedactivity/blocks/tomatoes.json")
+        exclude("data/farmersdelight/unloadedactivity/blocks/tomatoes_on_rope.json")
 
-        filesMatching("data/farmersdelight/simulate_info/blocks/compat/farmersdelight/1_19_tomatoes.json") {
+        filesMatching("data/farmersdelight/unloadedactivity/blocks/1_19_tomatoes.json") {
             path = path.replaceFirst("1_19_tomatoes", "tomatoes")
         }
     } else {
-        exclude("data/farmersdelight/simulate_info/blocks/compat/farmersdelight/1_19_tomatoes.json")
+        exclude("data/farmersdelight/unloadedactivity/blocks/1_19_tomatoes.json")
     }
 
     // No Man's Land
@@ -70,32 +70,32 @@ processResources {
 
     // Immersive Engineering
     if (mc_ver <= mc_1_19_4) {
-        exclude("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/hemp.json")
-        exclude("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/1_20_hemp.json")
+        exclude("data/immersiveengineering/unloadedactivity/blocks/hemp.json")
+        exclude("data/immersiveengineering/unloadedactivity/blocks/1_20_hemp.json")
 
-        filesMatching("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/1_19_hemp.json") {
+        filesMatching("data/immersiveengineering/unloadedactivity/blocks/1_19_hemp.json") {
             path = path.replaceFirst("1_19_hemp", "hemp")
         }
     } else if (mc_ver < mc_1_21_1) {
-        exclude("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/hemp.json")
-        exclude("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/1_19_hemp.json")
+        exclude("data/immersiveengineering/unloadedactivity/blocks/hemp.json")
+        exclude("data/immersiveengineering/unloadedactivity/blocks/1_19_hemp.json")
 
-        filesMatching("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/1_20_hemp.json") {
+        filesMatching("data/immersiveengineering/unloadedactivity/blocks/1_20_hemp.json") {
             path = path.replaceFirst("1_20_hemp", "hemp")
         }
     } else {
-        exclude("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/1_19_hemp.json")
-        exclude("data/immersiveengineering/simulate_info/blocks/compat/immersiveengineering/1_20_hemp.json")
+        exclude("data/immersiveengineering/unloadedactivity/blocks/1_19_hemp.json")
+        exclude("data/immersiveengineering/unloadedactivity/blocks/1_20_hemp.json")
     }
 
     // Neapolitan
     if (mc_ver < mc_1_21_1) {
-        exclude("data/neapolitan/simulate_info/blocks/compat/neapolitan/strawberry_bush.json")
-        filesMatching("data/neapolitan/simulate_info/blocks/compat/neapolitan/1_20_strawberry_bush.json") {
+        exclude("data/neapolitan/unloadedactivity/blocks/strawberry_bush.json")
+        filesMatching("data/neapolitan/unloadedactivity/blocks/1_20_strawberry_bush.json") {
             path = path.replaceFirst("1_20_strawberry_bush", "strawberry_bush")
         }
     } else {
-        exclude("data/neapolitan/simulate_info/blocks/compat/neapolitan/1_20_strawberry_bush.json")
+        exclude("data/neapolitan/unloadedactivity/blocks/1_20_strawberry_bush.json")
     }
 }
 

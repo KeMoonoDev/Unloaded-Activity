@@ -1,0 +1,62 @@
+{
+  "methods": {
+    "grow_cactus": {
+      "simulation_method": "max_property_growth",
+      "conditions": [
+        {
+          "check": "has_solid_neighbors",
+          "comparison": "equal",
+          "value": false
+        },
+        {
+          "check": "has_lava_neighbors",
+          "comparison": "equal",
+          "value": false
+        }
+      ],
+      "check_conditions_every_height": true,
+      "property_name": "age",
+      "update_neighbors": true,
+      "update_type": "update_invisible",
+      "reset_on_height_change": true,
+      "stop_updating_after_max_height": false,
+      "stop_updating_after_blockage": true,
+      "max_height": 3,
+      "advance_probability": 1,
+      "age_bloom": {
+        "bloom_at_age": 8,
+        "bloom_block": "minecraft:cactus_flower",
+        "conditions": [
+          {
+            "check": {
+              "fetcher_id": "has_solid_neighbors",
+              "offset": "above"
+            },
+            "comparison": "equal",
+            "value": false
+          },
+          {
+            "check": {
+              "fetcher_id": "has_lava_neighbors",
+              "offset": "above"
+            },
+            "comparison": "equal",
+            "value": false
+          }
+        ],
+        "bloom_probability": {
+          "predicate": {
+            "check": {
+              "fetcher_id": "provided",
+              "value": "height"
+            },
+            "comparison": "greater_or_equal",
+            "value": 3
+          },
+          "success": 0.25,
+          "fail": 0.1
+        }
+      }
+    }
+  }
+}

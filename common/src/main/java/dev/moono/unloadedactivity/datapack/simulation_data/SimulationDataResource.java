@@ -19,11 +19,11 @@ import java.util.*;
 
 public class SimulationDataResource extends JsonResourcesCollector {
 
-    private static final String BLOCKS_LOCATION = "simulate_info/blocks";
-    private static final String TAGS_LOCATION = "simulate_info/tags";
+    private static final String BLOCKS_LOCATION = "unloadedactivity/blocks";
+    private static final String TAGS_LOCATION = "unloadedactivity/tags";
 
-    public static final #if MC_VER >= MC_1_21_11 Identifier #else ResourceLocation #endif BLOCKS_ID = UnloadedActivity.id("simulate_blocks");
-    public static final #if MC_VER >= MC_1_21_11 Identifier #else ResourceLocation #endif TAGS_ID = UnloadedActivity.id("simulate_tags");
+    public static final #if MC_VER >= MC_1_21_11 Identifier #else ResourceLocation #endif BLOCKS_ID = UnloadedActivity.id("blocks");
+    public static final #if MC_VER >= MC_1_21_11 Identifier #else ResourceLocation #endif TAGS_ID = UnloadedActivity.id("tags");
 
     public final boolean isBlocks;
 
@@ -93,14 +93,14 @@ public class SimulationDataResource extends JsonResourcesCollector {
 
         for (Block block : blocksToBuild) {
             var blockId = GameUtils.getBlockId(block);
-            ArrayList<JsonObject> sortedBlockData = new ArrayList<>(BLOCK_MAP.getOrDefault(blockId, List.of()));
+            ArrayList<JsonObject> sortedBlockData = new ArrayList<>(BLOCK_MAP.getOrDefault(blockId, List.of()).stream().filter(SimulationDataResource::hasValidCompat).toList());
             sortedBlockData.sort(SimulationDataResource::compareJsonPriority);
 
             ArrayList<JsonObject> sortedTagData = new ArrayList<>();
 
             GameUtils.getBlockTags(block).forEach(tag -> {
                 var tagId = tag.location();
-                sortedTagData.addAll(TAG_MAP.getOrDefault(tagId, List.of()));
+                sortedTagData.addAll(TAG_MAP.getOrDefault(tagId, List.of()).stream().filter(SimulationDataResource::hasValidCompat).toList());
             });
 
             sortedTagData.sort(SimulationDataResource::compareJsonPriority);
@@ -122,9 +122,31 @@ public class SimulationDataResource extends JsonResourcesCollector {
         return Optional.ofNullable(COMPLETE_BLOCK_MAP.get(block));
     }
 
+    public static boolean hasValidCompat(JsonObject object) {
+        JsonElement modCompatibility = object.get("mod_compatibility");
+
+        if (modCompatibility == null) return true;
+
+        if (modCompatibility.isJsonArray()) {
+            for (var element : modCompatibility.getAsJsonArray()) {
+                if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                    String modId = element.getAsJsonPrimitive().getAsString();
+                    if (!UnloadedActivity.shouldDoCompat(modId)) {
+                        return false;
+                    }
+                }
+            }
+        } else if (modCompatibility.isJsonPrimitive() && modCompatibility.getAsJsonPrimitive().isString()) {
+            String modId = modCompatibility.getAsJsonPrimitive().getAsString();
+            return UnloadedActivity.shouldDoCompat(modId);
+        }
+
+        return true;
+    }
+
     public static int compareJsonPriority(JsonObject a, JsonObject b) {
-        JsonElement aJsonPriority = a.getAsJsonObject().get("priority");
-        JsonElement bJsonPriority = b.getAsJsonObject().get("priority");
+        JsonElement aJsonPriority = a.get("priority");
+        JsonElement bJsonPriority = b.get("priority");
 
         JsonPrimitive aPrimitive = (aJsonPriority != null && aJsonPriority.isJsonPrimitive()) ? aJsonPriority.getAsJsonPrimitive() : null;
         JsonPrimitive bPrimitive = (bJsonPriority != null && bJsonPriority.isJsonPrimitive()) ? bJsonPriority.getAsJsonPrimitive() : null;
