@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
+import java.util.List;
+
 @Mixin(SpeleothemBlock.class)
 public interface SpeleothemBlockAccessor {
    @Accessor("MAX_STALAGMITE_SEARCH_RANGE_WHEN_GROWING")
@@ -43,6 +45,11 @@ public interface SpeleothemBlockAccessor {
    static @Nullable BlockPos unloadedactivity$invokeFindTip(BlockState dripstoneState, LevelAccessor level, BlockPos dripstonePos, int maxSearchLength, boolean includeMergedTip) {
        throw new AssertionError();
    }
+
+   #if MC_VER >= MC_26_4
+   @Invoker("getNaturalGrowthDirections")
+   List<Direction> unloadedactivity$invokeGetNaturalGrowthDirections();
+   #endif
 
    @Invoker("canGrow")
    boolean unloadedactivity$invokeCanGrow(LevelReader level, BlockPos pos);

@@ -151,6 +151,15 @@ public class SpeleothemMethod extends SimulationMethod {
 
         int maxGrowthLength = getMaxGrowthLength(thisBlock);
 
+        #if MC_VER >= MC_26_4
+        List<Direction> naturalGrowthDirections = ((SpeleothemBlockAccessor)thisBlock).unloadedactivity$invokeGetNaturalGrowthDirections();
+        boolean growTop = naturalGrowthDirections.contains(Direction.DOWN);
+        boolean growBottom = naturalGrowthDirections.contains(Direction.UP);
+        #else
+        boolean growTop = true;
+        boolean growBottom = true;
+        #endif
+
         BlockPos tipPos = GameUtils.findTip(state, level, pos, 12, false);
 
         if (tipPos == null)
@@ -210,6 +219,15 @@ public class SpeleothemMethod extends SimulationMethod {
             }
         }
 
+        // I'm sure this could be more efficient by not calculating the value at all.
+        // But I don't want to break anything.
+        if (!growTop) {
+            totalUpperDripGrowth = 0;
+        }
+        if (!growBottom) {
+            totalLowerDripGrowth = 0;
+        }
+
         for (ConvertBlockConfig convertBlockConfig : this.convertBlocks) {
             if (!liquidState.is(convertBlockConfig.fromBlock)) continue;
 
@@ -259,15 +277,19 @@ public class SpeleothemMethod extends SimulationMethod {
         while (successesUntilReachGround > 0 && totalUpperDripGrowth > 0) {
             --successesUntilReachGround;
             --totalUpperDripGrowth;
+
             GameUtils.grow(level, tipPos, Direction.DOWN, thisBlock);
             //recalculate tip so if tryGrow fails, we wont grow past any blocking blocks. Simply doing tipPos.down() doesn't account for fail.
             tipPos = GameUtils.findTip(level.getBlockState(pos), level, pos, 12, false);
             if (tipPos == null) return null;
         }
 
+        if (successesUntilReachGround > 0) {
+            return null;
+        }
+
         while (totalUpperDripGrowth+totalLowerDripGrowth > 0) {
             if (totalUpperDripGrowth == 0) {
-
                 if (pos.getY()-tipPos.getY() >= maxGrowthLength)
                     return null;
 
