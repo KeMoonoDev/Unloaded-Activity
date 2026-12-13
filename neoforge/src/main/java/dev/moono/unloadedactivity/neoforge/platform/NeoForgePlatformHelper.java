@@ -4,6 +4,12 @@ package dev.moono.unloadedactivity.neoforge.platform;
 import dev.moono.unloadedactivity.neoforge.mixin.CropBlockInvoker;
 #endif
 
+#if MC_VER >= MC_26_4
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+#endif
+
 #if MC_VER >= MC_1_19_4
 import net.minecraft.core.RegistryAccess;
 #endif
@@ -23,6 +29,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
+import java.util.function.Predicate;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
@@ -34,6 +41,15 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
     }
+
+    #if MC_VER >= MC_26_4
+    @Override
+    public Predicate<CommandSourceStack> getCommandPermission() {
+        // NeoForge doesn't currently have any api yet for custom predicates.
+        // For now, commands won't be runnable on singleplayer if the user doesn't have op 4.
+        return Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS);
+    }
+    #endif
 
     #if MC_VER >= MC_1_21_1
     @Override

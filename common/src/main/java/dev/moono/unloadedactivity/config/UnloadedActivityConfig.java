@@ -1,6 +1,11 @@
 package dev.moono.unloadedactivity.config;
 
-#if MC_VER >= MC_1_19_4
+#if MC_VER >= MC_26_4
+import net.minecraft.commands.arguments.*;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+#elif MC_VER >= MC_1_19_4
 import net.minecraft.core.registries.Registries;
 import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
@@ -95,7 +100,7 @@ public class UnloadedActivityConfig {
         }
     }
 
-    public record SimulationClockOption(
+    public record SimulationClockOption (
         String name,
         Supplier<SimulationClock> getter,
         Consumer<SimulationClock> setter
@@ -131,6 +136,18 @@ public class UnloadedActivityConfig {
 
         @Override
         public void addCommand(LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, CommandBuildContext context) {
+            #if MC_VER >= MC_26_4
+            var stringListSuggestions = SuggestionProviders.serverOnly(
+                (server, ctx, builder) -> {
+                    String input = builder.getRemainingLowerCase();
+                    for (SimulationClock clock : SimulationClock.values()) {
+                        if (clock.name().toLowerCase().startsWith(input))
+                            builder.suggest(clock.name());
+                    }
+                    return builder.buildFuture();
+                }
+            );
+            #else
             var stringListSuggestions = new SuggestionProvider<CommandSourceStack>() {
                 @Override
                 public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
@@ -142,10 +159,17 @@ public class UnloadedActivityConfig {
                     return builder.buildFuture();
                 }
             };
+            #endif
+
+            #if MC_VER >= MC_26_4
+            var argumentType = StringArgument.word();
+            #else
+            StringArgumentType argumentType = StringArgumentType.word();
+            #endif
 
             argumentBuilder.then(literal(this.name).executes(this::executeConfigGet)
                 .then(
-                    argument("value", StringArgumentType.word())
+                    argument("value", argumentType)
                         .suggests(stringListSuggestions)
                         .executes(this::executeConfigSet)
                 )
@@ -236,6 +260,21 @@ public class UnloadedActivityConfig {
         @Override
         public void addCommand(LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, CommandBuildContext context) {
             var listGetter = this.getter;
+            #if MC_VER >= MC_26_4
+            var stringListSuggestions = SuggestionProviders.serverOnly(
+                    (server, ctx, builder) -> {
+                        var list = listGetter.get();
+                        String input = builder.getRemainingLowerCase();
+                        for (var option : list) {
+                            String optionString = option.toString();
+                            if (optionString.contains(input)) {
+                                builder.suggest(option.toString());
+                            }
+                        }
+                        return builder.buildFuture();
+                    }
+            );
+            #else
             var stringListSuggestions = new SuggestionProvider<CommandSourceStack>() {
                 @Override
                 public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
@@ -250,11 +289,20 @@ public class UnloadedActivityConfig {
                     return builder.buildFuture();
                 }
             };
+            #endif
 
-            #if MC_VER >= MC_1_19_4
+            #if MC_VER >= MC_26_4
+            ArgumentType<Holder.Reference<?>> argumentType = ResourceArgument.resource(Registries.ENTITY_TYPE);
+            #elif MC_VER >= MC_1_19_4
             ResourceArgument<EntityType<?>> argumentType = new ResourceArgument<>(context, Registries.ENTITY_TYPE);
             #else
             EntitySummonArgument argumentType = new EntitySummonArgument();
+            #endif
+
+            #if MC_VER >= MC_26_4
+            var removeArgumentType = StringArgument.greedyString();
+            #else
+            StringArgumentType removeArgumentType = StringArgumentType.greedyString();
             #endif
 
             argumentBuilder.then(literal(this.name)
@@ -263,7 +311,7 @@ public class UnloadedActivityConfig {
                     #if MC_VER < MC_1_19_4 .suggests(SuggestionProviders.SUMMONABLE_ENTITIES) #endif
                     .executes(this::executeConfigAdd)
                 ))
-                .then(literal("remove").then(argument("value", StringArgumentType.greedyString()).suggests(stringListSuggestions).executes(this::executeConfigRemove)))
+                .then(literal("remove").then(argument("value", removeArgumentType).suggests(stringListSuggestions).executes(this::executeConfigRemove)))
             );
         }
     }
@@ -288,22 +336,34 @@ public class UnloadedActivityConfig {
         }
 
         int executeConfigAdd(CommandContext<CommandSourceStack> context) {
-            #if MC_VER >= MC_1_19_4
+            #if MC_VER >= MC_26_4
+            ResourceOrTagArgument.Result<Block> input = context.getArgument("value", ResourceOrTagArgument.Result.class);
+            #elif MC_VER >= MC_1_19_4
             ResourceOrTagKeyArgument.Result<Block> input = context.getArgument("value", ResourceOrTagKeyArgument.Result.class);
             #else
             ResourceOrTagLocationArgument.Result<Block> input = context.getArgument("value", ResourceOrTagLocationArgument.Result.class);
             #endif
+            #if MC_VER >= MC_26_4
+            Either<Holder.Reference<Block>, HolderSet.Named<Block>> eitherBlockOrTag = input.unwrap();
+            #else
             Either<ResourceKey<Block>, TagKey<Block>> eitherBlockOrTag = input.unwrap();
+            #endif
 
             BlockOrTag blockOrTag;
             if (eitherBlockOrTag.left().isPresent()) {
-                #if MC_VER >= MC_1_21_11
+                #if MC_VER >= MC_26_4
+                blockOrTag = new BlockOrTag(false, eitherBlockOrTag.left().get().key().identifier());
+                #elif MC_VER >= MC_1_21_11
                 blockOrTag = new BlockOrTag(false, eitherBlockOrTag.left().get().identifier());
                 #else
                 blockOrTag = new BlockOrTag(false, eitherBlockOrTag.left().get().location());
                 #endif
             } else {
+                #if MC_VER >= MC_26_4
+                blockOrTag = new BlockOrTag(true, eitherBlockOrTag.right().orElseThrow().key().location());
+                #else
                 blockOrTag = new BlockOrTag(true, eitherBlockOrTag.right().orElseThrow().location());
+                #endif
             }
 
             var list = this.getter.get();
@@ -365,6 +425,21 @@ public class UnloadedActivityConfig {
         @Override
         public void addCommand(LiteralArgumentBuilder<CommandSourceStack> argumentBuilder, CommandBuildContext context) {
             var listGetter = this.getter;
+            #if MC_VER >= MC_26_4
+            var stringListSuggestions = SuggestionProviders.serverOnly(
+                    (server, ctx, builder) -> {
+                        var list = listGetter.get();
+                        String input = builder.getRemainingLowerCase();
+                        for (var option : list) {
+                            String optionString = option.toString();
+                            if (optionString.contains(input)) {
+                                builder.suggest(option.toString());
+                            }
+                        }
+                        return builder.buildFuture();
+                    }
+            );
+            #else
             var stringListSuggestions = new SuggestionProvider<CommandSourceStack>() {
                 @Override
                 public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
@@ -379,17 +454,26 @@ public class UnloadedActivityConfig {
                     return builder.buildFuture();
                 }
             };
+            #endif
 
-            #if MC_VER >= MC_1_19_4
+            #if MC_VER >= MC_26_4
+            ArgumentType<ResourceOrTagArgument.Result<?>> argumentType = ResourceOrTagArgument.resourceOrTag(Registries.BLOCK);
+            #elif MC_VER >= MC_1_19_4
             ResourceOrTagKeyArgument<Block> argumentType = new ResourceOrTagKeyArgument<Block>(Registries.BLOCK);
             #else
             ResourceOrTagLocationArgument<Block> argumentType = new ResourceOrTagLocationArgument<Block>(Registry.BLOCK_REGISTRY);
             #endif
 
+            #if MC_VER >= MC_26_4
+            var removeArgumentType = StringArgument.greedyString();
+            #else
+            StringArgumentType removeArgumentType = StringArgumentType.greedyString();
+            #endif
+
             argumentBuilder.then(literal(this.name)
                 .then(literal("list").executes(this::executeConfigGet))
                 .then(literal("add").then(argument("value", argumentType).executes(this::executeConfigAdd)))
-                .then(literal("remove").then(argument("value", StringArgumentType.greedyString()).suggests(stringListSuggestions).executes(this::executeConfigRemove)))
+                .then(literal("remove").then(argument("value", removeArgumentType).suggests(stringListSuggestions).executes(this::executeConfigRemove)))
             );
         }
     }
@@ -397,19 +481,31 @@ public class UnloadedActivityConfig {
     public transient final ArrayList<ConfigOption> configOptions = new ArrayList<>();
 
     public void registerInt(String name, int defaultValue, int minValue, int maxValue, Function<Void, Integer> getter, Consumer<Integer> setter) {
+        #if MC_VER >= MC_26_4
+        var argumentType = IntegerArgument.integer(minValue, maxValue);
+        #else
         IntegerArgumentType argumentType = IntegerArgumentType.integer(minValue, maxValue);
+        #endif
         SimpleOption<Integer> configOption = new SimpleOption<>(argumentType, name, defaultValue, getter, setter, int.class);
         configOptions.add(configOption);
     }
 
     public void registerFloat(String name, float defaultValue, float minValue, float maxValue, Function<Void, Float> getter, Consumer<Float> setter) {
+        #if MC_VER >= MC_26_4
+        var argumentType = FloatArgument.floatArg(minValue, maxValue);
+        #else
         FloatArgumentType argumentType = FloatArgumentType.floatArg(minValue, maxValue);
+        #endif
         SimpleOption<Float> configOption = new SimpleOption<>(argumentType, name, defaultValue, getter, setter, float.class);
         configOptions.add(configOption);
     }
 
     public void registerBoolean(String name, boolean defaultValue, Function<Void, Boolean> getter, Consumer<Boolean> setter) {
+        #if MC_VER >= MC_26_4
+        var argumentType = BooleanArgument.bool();
+        #else
         BoolArgumentType argumentType = BoolArgumentType.bool();
+        #endif
         SimpleOption<Boolean> configOption = new SimpleOption<>(argumentType, name, defaultValue, getter, setter, boolean.class);
         configOptions.add(configOption);
     }

@@ -15,6 +15,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 #endif
 
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -24,11 +25,16 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 
 import java.nio.file.Path;
+import java.util.function.Predicate;
 
 public interface IPlatformHelper {
     Path getConfigDirectory();
 
     boolean isModLoaded(String modId);
+
+    #if MC_VER >= MC_26_4
+    Predicate<CommandSourceStack> getCommandPermission();
+    #endif
 
     #if MC_VER >= MC_1_21_1
     float getGrowthSpeed(BlockState blockState, BlockGetter blockGetter, BlockPos pos);
