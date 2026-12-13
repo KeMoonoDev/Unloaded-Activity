@@ -40,7 +40,7 @@ public abstract class JsonResourcesCollector extends SimplePreparableReloadListe
         #if MC_VER >= MC_1_21_4
         var entries = lister.listMatchingResourceStacks(manager).entrySet();
         #else
-        var entries manager.listResourceStacks(this.directory, location -> location.getPath().endsWith(".json")).entrySet()
+        var entries = manager.listResourceStacks(this.directory, location -> location.getPath().endsWith(".json")).entrySet();
         int pathPrefixLength = this.directory.length() + 1;
         int pathSuffixLength = ".json".length();
         #endif
